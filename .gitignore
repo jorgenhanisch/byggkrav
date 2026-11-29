@@ -1,0 +1,24 @@
+# Hemmeligheter
+.env
+.env*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Lokal HTML-cache fra hent_regelverk.py
+data-pipeline/data/cache/
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Editor
+*.swp
+*.swo
