@@ -155,10 +155,3 @@ export function RikTekst({ tekst, kilder, valgtId, onVelgKilde, strommer }: Prop
   );
 }
 
-/** Finner alle [[id]]-tagger i en tekst, i rekkefølge og uten duplikater. */
-export function finnTagger(tekst: string): string[] {
-  const ids: string[] = [];
-  for (const m of tekst.matchAll(TAGG_RE)) if (!ids.includes(m[1])) ids.push(m[1]);
-  return ids;
-}
-

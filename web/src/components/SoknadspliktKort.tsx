@@ -1,4 +1,7 @@
+"use client";
+
 import {
+  ChevronDown,
   CircleCheck,
   CircleQuestionMark,
   FileExclamationPoint,
@@ -7,8 +10,16 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
+import { useId, useState } from "react";
 
-import type { AnsvarsrettStatus, Kilde, Soknadsplikt, SoknadspliktStatus } from "@/lib/regelverk";
+import {
+  ANSVARSRETT_TEKST,
+  SOKNADSPLIKT_TEKST,
+  type AnsvarsrettStatus,
+  type Kilde,
+  type Soknadsplikt,
+  type SoknadspliktStatus,
+} from "@/lib/regelverk";
 import { RikTekst } from "./RikTekst";
 
 type KildeProps = {
@@ -20,71 +31,111 @@ type KildeProps = {
 
 const STATUS: Record<
   SoknadspliktStatus,
-  { etikett: string; undertekst: string; ikon: LucideIcon; ramme: string; topp: string; ikonFarge: string }
+  {
+    etikett: string;
+    undertekst: string;
+    ikon: LucideIcon;
+    ramme: string;
+    topp: string;
+    ikonFarge: string;
+    fokus: string;
+  }
 > = {
   ja: {
-    etikett: "Søknadsplikt: Ja",
-    undertekst: "Krever søknad og tillatelse fra kommunen",
+    ...SOKNADSPLIKT_TEKST.ja,
     ikon: FileExclamationPoint,
     ramme: "border-rose-300",
-    topp: "bg-rose-50 text-rose-950",
+    topp: "bg-rose-50 text-rose-950 hover:bg-rose-100",
     ikonFarge: "bg-rose-600 text-white",
+    fokus: "focus-visible:ring-rose-500",
   },
   unntatt: {
-    etikett: "Søknadsplikt: Unntatt",
-    undertekst: "Søknadsfritt – forutsatt at vilkårene er oppfylt",
+    ...SOKNADSPLIKT_TEKST.unntatt,
     ikon: CircleCheck,
     ramme: "border-emerald-300",
-    topp: "bg-emerald-50 text-emerald-950",
+    topp: "bg-emerald-50 text-emerald-950 hover:bg-emerald-100",
     ikonFarge: "bg-emerald-600 text-white",
+    fokus: "focus-visible:ring-emerald-500",
   },
   avklares: {
-    etikett: "Søknadsplikt: Må avklares",
-    undertekst: "Avhenger av opplysninger som mangler – eller av kommunens vurdering",
+    ...SOKNADSPLIKT_TEKST.avklares,
     ikon: CircleQuestionMark,
     ramme: "border-amber-300",
-    topp: "bg-amber-50 text-amber-950",
+    topp: "bg-amber-50 text-amber-950 hover:bg-amber-100",
     ikonFarge: "bg-amber-500 text-stone-950",
+    fokus: "focus-visible:ring-amber-500",
   },
 };
 
 const ANSVARSRETT: Record<AnsvarsrettStatus, { tekst: string; ikon: LucideIcon }> = {
-  ja: { tekst: "Krever ansvarlige foretak (ansvarsrett)", ikon: HardHat },
-  nei: { tekst: "Kan forestås av tiltakshaver selv", ikon: User },
-  avklares: { tekst: "Krav om ansvarsrett må avklares", ikon: CircleQuestionMark },
+  ja: { tekst: ANSVARSRETT_TEKST.ja, ikon: HardHat },
+  nei: { tekst: ANSVARSRETT_TEKST.nei, ikon: User },
+  avklares: { tekst: ANSVARSRETT_TEKST.avklares, ikon: CircleQuestionMark },
 };
 
+/**
+ * Søknadsplikt som foldbar seksjon: bare statusen vises som utgangspunkt, og et klikk på
+ * headeren viser begrunnelse, ansvarsrett og gebyrboks. Utskriftsrapporten viser alltid alt.
+ */
 export function SoknadspliktKort({ vurdering, ...kildeProps }: KildeProps & { vurdering: Soknadsplikt }) {
   const { status, ansvarsrett, begrunnelse, gebyrforhold } = vurdering;
+  const [apen, setApen] = useState(false);
+  const innholdId = useId();
   const s = STATUS[status];
   const Ikon = s.ikon;
   const a = ansvarsrett ? ANSVARSRETT[ansvarsrett] : null;
 
   return (
     <section aria-label={s.etikett} className={`overflow-hidden rounded-xl border-2 ${s.ramme}`}>
-      <header className={`flex items-center gap-3 px-4 py-3 ${s.topp}`}>
-        <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${s.ikonFarge}`}>
-          <Ikon className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <p className="text-base leading-tight font-bold">{s.etikett}</p>
-          <p className="text-xs opacity-80">{s.undertekst}</p>
-        </div>
+      <header>
+        <button
+          type="button"
+          onClick={() => setApen((v) => !v)}
+          aria-expanded={apen}
+          aria-controls={innholdId}
+          className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset ${s.topp} ${s.fokus}`}
+        >
+          <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${s.ikonFarge}`}>
+            <Ikon className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base leading-tight font-bold">{s.etikett}</span>
+            <span className="block text-xs opacity-80">{s.undertekst}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium opacity-80 print:hidden">
+            {apen ? "Skjul" : "Les mer"}
+            <ChevronDown
+              className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${apen ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          </span>
+        </button>
       </header>
 
-      <div className="space-y-3 bg-white px-4 py-3">
-        {a && (
-          <p className="inline-flex items-center gap-1.5 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-700">
-            <a.ikon className="size-3.5" aria-hidden />
-            {a.tekst}
-          </p>
-        )}
-        {begrunnelse && (
-          <div className="text-[15px]">
-            <RikTekst tekst={begrunnelse} {...kildeProps} />
+      {/* Animert høyde via grid-rader. Lukket: invisible (skifter først når animasjonen er ferdig) og
+          inert, så innholdet ikke kan nås med tastatur, skjermleser eller søk i siden.
+          Ved utskrift vises innholdet alltid. */}
+      <div
+        id={innholdId}
+        inert={!apen}
+        className={`grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none print:visible print:grid-rows-[1fr] print:transition-none ${apen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="space-y-3 border-t border-black/5 bg-white px-4 py-3">
+            {a && (
+              <p className="inline-flex items-center gap-1.5 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-700">
+                <a.ikon className="size-3.5" aria-hidden />
+                {a.tekst}
+              </p>
+            )}
+            {begrunnelse && (
+              <div className="text-[15px]">
+                <RikTekst tekst={begrunnelse} {...kildeProps} />
+              </div>
+            )}
+            <GebyrBoks status={status} forhold={gebyrforhold} {...kildeProps} />
           </div>
-        )}
-        <GebyrBoks status={status} forhold={gebyrforhold} {...kildeProps} />
+        </div>
       </div>
     </section>
   );
@@ -94,7 +145,11 @@ export function SoknadspliktKort({ vurdering, ...kildeProps }: KildeProps & { vu
  * Fast forklaring om kommunalt saksbehandlingsgebyr, pluss tiltaksspesifikke forhold fra vurderingen. Teksten er skrevet av appen,
  * ikke av modellen, fordi plan- og bygningsloven § 33-1 ikke er blant kildene.
  */
-export function GebyrBoks({ status, forhold, ...kildeProps }: KildeProps & { status: SoknadspliktStatus; forhold: string[] }) {
+export function GebyrBoks({
+  status,
+  forhold,
+  ...kildeProps
+}: KildeProps & { status: SoknadspliktStatus; forhold: string[] }) {
   return (
     <div className="rounded-lg border border-sky-200 bg-sky-50/70 px-4 py-3 text-sm text-sky-950">
       <p className="mb-1.5 flex items-center gap-1.5 font-semibold">
@@ -112,9 +167,8 @@ export function GebyrBoks({ status, forhold, ...kildeProps }: KildeProps & { sta
         <div className="space-y-2">
           <p>
             Det finnes <strong className="font-semibold">ingen fast nasjonal kronegrense</strong> for byggesaksgebyr.
-            Etter plan- og bygningsloven § 33-1 fastsetter hver kommune gebyrene i sin egen gebyrforskrift, og
-            gebyrene kan ikke overstige kommunens nødvendige kostnader for saksbehandlingen (
-            <em>selvkostprinsippet</em>).
+            Etter plan- og bygningsloven § 33-1 fastsetter hver kommune gebyrene i sin egen gebyrforskrift, og gebyrene
+            kan ikke overstige kommunens nødvendige kostnader for saksbehandlingen (<em>selvkostprinsippet</em>).
           </p>
           <p>Hva du faktisk betaler, avhenger av kommunens satser og blant annet:</p>
           <ul className="list-disc space-y-0.5 pl-5 marker:text-sky-400">
@@ -134,7 +188,9 @@ export function GebyrBoks({ status, forhold, ...kildeProps }: KildeProps & { sta
         </div>
       )}
 
-      <p className="mt-2 text-[11px] text-sky-900/60">Den generelle gebyrteksten er standardinformasjon fra ByggKrav, ikke hentet fra TEK17/SAK10.</p>
+      <p className="mt-2 text-[11px] text-sky-900/60">
+        Den generelle gebyrteksten er standardinformasjon fra ByggKrav, ikke hentet fra TEK17/SAK10.
+      </p>
     </div>
   );
 }
