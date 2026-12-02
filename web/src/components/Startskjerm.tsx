@@ -44,10 +44,9 @@ export function Startskjerm({ onVelgEiendom, onUtenAdresse }: Props) {
             <AdresseSok onVelg={onVelgEiendom} autoFocus />
           </div>
 
-          <p className="mt-4 flex items-start gap-2 text-xs text-stone-500">
+          <p id="planoppslag" className="mt-4 flex items-start gap-2 text-xs text-stone-500">
             <Landmark className="mt-px size-3.5 shrink-0" aria-hidden />
-            Adressen brukes til å minne om kommunens planer og gebyrforskrift. ByggKrav har ikke tilgang til
-            reguleringsplaner eller kommunale gebyrsatser.
+            Adressen brukes til oppslag i kommunens planer og gebyrforskrift. ByggKrav har ikke tilgang til reguleringsplaner eller kommunale gebyrsatser.
           </p>
         </section>
 

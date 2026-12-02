@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+ * Custom CSS
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f9f9f9;
+  --foreground: #444444;
+  --white:white;
+  --black:black;
 }
 
 @theme inline {
@@ -12,41 +18,88 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* ---------------------------------------------------------------------------
+/* BASICS
+*/
+body { background: var(--background); color: var(--foreground); }
+button {cursor: pointer;}
+h1,h2,h3,h4 { font-weight: bold; line-height: normal; color:var(--black); }
+h1 { font-size: 40px; }
+h2 { font-size: 30px; }
+h3 { font-size: 20px; }
+h4 { font-size: 16px; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
+header#header { display: flex; flex-direction: column; position: fixed; width: 100%; padding:10px; text-align: left; height: 60px; border-bottom: 1px solid #ccc; background: var(--background);}
+#logo span { text-align:left; font-size:26px; font-weight: bold;}
+#logo span#logoicon { padding:8px; background: var(--foreground); border-radius: 8px; }
+#logo span#logoicon svg { color:white;  width: 30px; height: 30px; }
+#ingress {display: none; }
 
 /* ---------------------------------------------------------------------------
- * Utskrift / PDF: appen skjules (print:hidden i ByggKravApp) og bare
- * Utskriftsrapport vises, på hvit A4 med faste marger.
- */
-@media print {
-  @page {
-    size: A4;
-    margin: 16mm 16mm 18mm;
-  }
+/* START PAGE 
+*/
+main.flex { padding-top: 160px; }
+#planoppslag {display: none;}
+section form[role="search"] .flex-1 { padding-inline: 0px 0px; }
+section form[role="search"] button { background: var(--foreground); color:var(--background); }
+section form[role="search"] button:hover { background: var(--black); color:var(--white); }
 
-  html,
-  body {
-    background: #fff !important;
-    color: #000;
-  }
+/* ---------------------------------------------------------------------------
+/* CHAT PAGE 
+*/
+main.grid { padding-top: 61px; }
+
+/* --------------------------------------*/
+/* venstre side */
+section .flex-1 { padding-inline: calc(var(--spacing) * 6); }
+#adressline {background: var(--white); }
+
+/* venstre side samtale container */
+section[aria-label="Samtale"] { border-right:1px solid #ccc; }
+section[aria-label="Samtale"] > div:nth-of-type(2) { padding-top:40px; padding-bottom:40px; }
+section[aria-label="Samtale"] > div:nth-of-type(2) h2 { font-size: 26px; margin-bottom: 10px; }
+section[aria-label="Samtale"] > div:nth-of-type(2) p.example { font-size:14px; text-transform: uppercase; margin: 20px 0px 10px 0px; font-weight: bold; }
+
+/* Spørsmål */
+section[aria-label="Samtale"] > div:nth-of-type(2) div.question p { padding: 14px; margin-bottom: 20px; color:var(--white); background:var(--foreground); border-radius: 12px 12px 4px 12px ;  }
+
+/* Svar */
+section[aria-label="Samtale"] > div:nth-of-type(2) div.answer { margin-bottom: 20px; border:1px solid #ccc; border-radius: 12px 12px 12px 4px; overflow: hidden; }
+section[aria-label="Samtale"] > div:nth-of-type(2) div.answer > div:nth-of-type(1) { padding: 14px; background: var(--white); }
+section[aria-label="Samtale"] > div:nth-of-type(2) div.answer > div:nth-of-type(2) { padding: 0px 14px 14px 14px; background: var(--background); border-top: 1px solid #ddd; }
+
+/* venstre side samtale skjema */
+section[aria-label="Samtale"] > div:nth-of-type(3) { padding:13px 20px; border-top:1px solid #ddd; background: var(--white);}
+section[aria-label="Samtale"] > div:nth-of-type(3) textarea { min-height: 100px; padding-block: calc(var(--spacing) * 2.5); margin-top: 10px; border-radius: 12px; border:1px solid #ddd; background: var(--background);}
+section[aria-label="Samtale"] > div:nth-of-type(3) form button { background: var(--foreground); color:var(--background); border-radius: 10px; }
+section[aria-label="Samtale"] > div:nth-of-type(3) form button:hover { background: var(--black); color:var(--white); border-radius: 10px; }
+section[aria-label="Samtale"] > div:nth-of-type(3) form button:disabled { background: #ddd; color: #777; border-radius: 10px; cursor: not-allowed; }
+section[aria-label="Samtale"] > div:nth-of-type(3) div.mx-auto p { font-size: 11px; text-align: center;}
+
+/* --------------------------------------*/
+/* høyre side */
+aside[aria-label="Kilder"] { background:var(--background);  }
+aside[aria-label="Kilder"] h2 { font-size:14px; }
+section[aria-labelledby="valgt-kilde"] { border-bottom:1px solid #ddd; background: var(--white);}
+section[aria-labelledby="valgt-kilde"],
+section[aria-labelledby="brukte-kilder"] { padding: 13px 20px; }
+
+
+/* ---------------------------------------------------------------------------
+* Utskrift / PDF: appen skjules (print:hidden i ByggKravApp) og bare
+* Utskriftsrapport vises, på hvit A4 med faste marger.
+*/
+@media print {
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+
+  html, body { background: #fff !important; color: #000; }
 
   /* Behold statusfarger og linjer i rapporten */
-  .utskrift {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+  .utskrift { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* Ikke del korte seksjoner, kildelinjer og overskrifter over sideskift */
   .utskrift .seksjon,
-  .utskrift li {
-    break-inside: avoid;
-  }
+  .utskrift li { break-inside: avoid; }
   .utskrift h2,
-  .utskrift h3 {
-    break-after: avoid;
-  }
+  .utskrift h3 { break-after: avoid; }
 }

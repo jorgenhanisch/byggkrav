@@ -205,27 +205,28 @@ export function ByggKravApp() {
   return (
     <>
       <div
-        className={`flex min-h-dvh flex-col bg-stone-100 text-stone-900 lg:h-dvh ${rapport && !visStart ? "print:hidden" : ""}`}
+        className={`flex min-h-dvh flex-col lg:h-dvh ${rapport && !visStart ? "print:hidden" : ""}`}
       >
         {/* Topplinje */}
-        <header className="border-b border-stone-200 bg-white">
+        <header id="header">
           <h1 className="sr-only">ByggKrav – krav i TEK17 og SAK10</h1>
-          <div className="relative flex items-center gap-3 px-4 py-3 sm:px-6">
+          <div className="relative flex items-center gap-3">
             <button
+              id="logo" 
               type="button"
               onClick={tilStart}
               disabled={visStart}
               aria-label="ByggKrav – til startsiden"
-              className="flex min-w-0 items-center gap-3 rounded-lg text-left disabled:cursor-default"
+              className="flex min-w-0 items-center gap-3"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-800 text-white">
+              <span id="logoicon" className="flex size-9 shrink-0 items-center justify-center">
                 <HardHat className="size-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-lg leading-tight font-bold tracking-tight">
-                  Bygg<span className="text-amber-600">Krav</span>
+                <span className="block">
+                  Bygg<span>Krav</span>
                 </span>
-                <span className="block truncate text-xs text-stone-500">
+                <span id="ingress" className="block">
                   Oppslagsverk og sjekklister for TEK17 og SAK10
                 </span>
               </span>
@@ -238,7 +239,7 @@ export function ByggKravApp() {
                   type="button"
                   onClick={nyttSporsmal}
                   aria-label="Ny samtale"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-sm whitespace-nowrap text-stone-700 hover:bg-stone-50"
+                  className="inline-flex items-center gap-1.5"
                 >
                   <RotateCcw className="size-3.5" aria-hidden />
                   <span className="hidden sm:inline">Ny samtale</span>
@@ -259,10 +260,10 @@ export function ByggKravApp() {
         ) : (
           <main className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             {/* Venstre: chat */}
-            <section aria-label="Samtale" className="flex min-w-0 flex-col lg:min-h-0 lg:border-r lg:border-stone-200">
+            <section aria-label="Samtale" className="flex min-w-0 flex-col lg:min-h-0">
               <EiendomLinje eiendom={eiendom} onEndre={setEiendom} />
-              <div className="flex-1 px-4 py-6 sm:px-6 lg:overflow-y-auto">
-                <div className="mx-auto max-w-2xl space-y-6">
+              <div className="flex-1 lg:overflow-y-auto">
+                <div className="mx-auto max-w-2xl welcome">
                   {messages.length === 0 ? (
                     <Velkommen onVelg={send} />
                   ) : (
@@ -270,8 +271,8 @@ export function ByggKravApp() {
                       const tekst = tekstFra(m);
                       if (m.role === "user") {
                         return (
-                          <div key={m.id} className="flex justify-end">
-                            <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-teal-800 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-white">
+                          <div key={m.id} className="flex justify-end question">
+                            <p className="max-w-[85%]">
                               {tekst}
                             </p>
                           </div>
@@ -280,10 +281,7 @@ export function ByggKravApp() {
                       const strommer = status === "streaming" && i === messages.length - 1;
                       const soknadsplikt = soknadspliktFra(m);
                       return (
-                        <div
-                          key={m.id}
-                          className="rounded-2xl rounded-bl-sm border border-stone-200 bg-white px-5 py-4 text-[15px] text-stone-800 shadow-sm"
-                        >
+                        <div className="answer" key={m.id}>
                           {tekst || soknadsplikt ? (
                             <AssistentSvar
                               tekst={tekst}
@@ -298,7 +296,7 @@ export function ByggKravApp() {
                             <Henter />
                           )}
                           {erFerdig(i) && (
-                            <div className="mt-4">
+                            <div>
                               <SvarHandlinger
                                 lagSvar={() => svarForEksport(messages, i, new Date())}
                                 onSkrivUt={() => skrivUt(m.id)}
@@ -311,7 +309,7 @@ export function ByggKravApp() {
                   )}
 
                   {status === "submitted" && messages[messages.length - 1]?.role === "user" && (
-                    <div className="rounded-2xl rounded-bl-sm border border-stone-200 bg-white px-5 py-4 shadow-sm">
+                    <div>
                       <Henter />
                     </div>
                   )}
@@ -319,17 +317,16 @@ export function ByggKravApp() {
                   {error && (
                     <div
                       role="alert"
-                      className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+                      className="flex items-start gap-3"
                     >
-                      <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0" aria-hidden />
+                      <TriangleExclamationPoint className="size-4 shrink-0" aria-hidden />
                       <div className="flex-1">
-                        <p className="font-medium">Noe gikk galt under henting av svaret.</p>
-                        <p className="mt-0.5 text-red-800/80">Sjekk tilkoblingen og prøv igjen.</p>
+                        <p>Noe gikk galt under henting av svaret.</p>
+                        <p>Sjekk tilkoblingen og prøv igjen.</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => regenerate({ body: body() })}
-                        className="rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-medium hover:bg-red-100"
                       >
                         Prøv igjen
                       </button>
@@ -340,8 +337,8 @@ export function ByggKravApp() {
               </div>
 
               {/* Inndata */}
-              <div className="border-t border-stone-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
-                <div className="mx-auto max-w-2xl space-y-2.5">
+              <div>
+                <div className="mx-auto max-w-2xl">
                   {messages.length > 0 && <Hurtigeksempler onVelg={send} deaktivert={opptatt} kompakt />}
                   <form onSubmit={onSubmit} className="flex items-end gap-2">
                     <label htmlFor="sporsmal" className="sr-only">
@@ -354,29 +351,29 @@ export function ByggKravApp() {
                       onKeyDown={onKeyDown}
                       rows={2}
                       placeholder="Beskriv byggejobben, f.eks. «Kan jeg innrede loftet til soverom?»"
-                      className="max-h-40 min-h-[3rem] flex-1 resize-y rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] placeholder:text-stone-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 focus:outline-none"
+                      className="max-h-40 min-h-[3rem] flex-1"
                     />
                     {opptatt ? (
                       <button
                         type="button"
                         onClick={() => stop()}
                         aria-label="Stopp svaret"
-                        className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-stone-800 text-white hover:bg-stone-700"
+                        className="flex size-12 shrink-0 items-center justify-center"
                       >
-                        <Square className="size-4 fill-current" aria-hidden />
+                        <Square className="size-4" aria-hidden />
                       </button>
                     ) : (
                       <button
                         type="submit"
                         disabled={!input.trim()}
                         aria-label="Send spørsmål"
-                        className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-stone-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-400"
+                        className="flex size-12 shrink-0 items-center justify-center"
                       >
                         <SendHorizontal className="size-5" aria-hidden />
                       </button>
                     )}
                   </form>
-                  <p className="text-center text-[11px] text-stone-500">
+                  <p>
                     Enter sender · Shift+Enter gir ny linje · Svarene er veiledende og må kontrolleres mot kildene
                   </p>
                 </div>
@@ -387,7 +384,7 @@ export function ByggKravApp() {
             <aside
               ref={panelRef}
               aria-label="Kilder"
-              className="min-w-0 scroll-mt-4 border-t border-stone-200 bg-stone-50 px-4 py-6 sm:px-6 lg:min-h-0 lg:overflow-y-auto lg:border-t-0"
+              className="min-w-0 lg:min-h-0 lg:overflow-y-auto"
             >
               <KildePanel valgt={valgt} siterte={siterte} andre={andre} onVelg={velgKilde} />
             </aside>
@@ -401,13 +398,13 @@ export function ByggKravApp() {
 
 function Velkommen({ onVelg }: { onVelg: (sporsmal: string) => void }) {
   return (
-    <div className="py-4">
-      <h2 className="text-2xl font-bold tracking-tight text-stone-900">Hvilke krav gjelder for byggejobben din?</h2>
-      <p className="mt-2 max-w-xl text-stone-600">
+    <div className="intro">
+      <h2>Hvilke krav gjelder for byggejobben din?</h2>
+      <p className="max-w-xl">
         Beskriv tiltaket, så finner ByggKrav de relevante paragrafene i TEK17 og SAK10 og lager en sjekkliste. Hvert
         krav har en kildehenvisning du kan klikke på for å lese forskriftsteksten og DiBKs veiledning.
       </p>
-      <p className="mt-6 mb-3 text-xs font-semibold tracking-wide text-stone-500 uppercase">Prøv et eksempel</p>
+      <p className="example">Prøv et eksempel</p>
       <Hurtigeksempler onVelg={onVelg} />
     </div>
   );
@@ -415,7 +412,7 @@ function Velkommen({ onVelg }: { onVelg: (sporsmal: string) => void }) {
 
 function Henter() {
   return (
-    <p className="flex items-center gap-2 text-sm text-stone-500">
+    <p className="flex items-center gap-2">
       <LoaderCircle className="size-4 animate-spin" aria-hidden />
       Søker i TEK17 og SAK10 …
     </p>

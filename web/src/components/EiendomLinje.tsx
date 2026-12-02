@@ -26,7 +26,7 @@ export function EiendomLinje({ eiendom, onEndre }: Props) {
   const matrikkel = eiendom ? gnrBnr(eiendom) : null;
 
   return (
-    <div className="border-b border-stone-200 bg-white px-4 py-2 sm:px-6">
+    <div id="adressline" className="border-b border-stone-200 px-4 py-2 sm:px-6">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center gap-2.5">
           {eiendom ? (
